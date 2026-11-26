@@ -111,12 +111,15 @@ class KimodoMotionTest(unittest.TestCase):
 
     def test_uploaded_embedding_skips_encoder(self):
         emb = struct.pack("<4096f", *([0.5] * 4096))
+        import kimodo_motion
+        outputs = [f for f in kimodo_motion.FILES if f != "embedding.f32"]  # as the laptop script submits it
         jid = self.lap.submit("motion", "kimodo-motion", {"prompt": "x", "frames": 5},
-                              files={"embedding.f32": emb})
+                              files={"embedding.f32": emb}, outputs=outputs)
         p = self.worker()
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         j = self.lap.job(jid)
         self.assertEqual((j["state"], j["metrics"]["emb0"], j["metrics"]["encode_s"]), ("done", 0.5, 0.0))
+        self.assertEqual(self.lap.download(jid, "embedding.f32"), emb)
 
     def test_motion_error_fails_job(self):
         jid = self.lap.submit("motion", "kimodo-motion", {"prompt": "explode", "frames": 5})

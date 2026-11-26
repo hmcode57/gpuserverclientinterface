@@ -116,7 +116,8 @@ def main():
               "constraints_name_local": os.path.splitext(os.path.basename(a.constraints))[0] if a.constraints else ""}
     jobs = []
     for p in a.prompts:
-        jid = q.submit(KIND, FAMILY, {**params, "prompt": p}, files=files, priority=a.priority, outputs=FILES)
+        outputs = [f for f in FILES if f not in files]  # an uploaded embedding.f32 is an input, not an output
+        jid = q.submit(KIND, FAMILY, {**params, "prompt": p}, files=files, priority=a.priority, outputs=outputs)
         print(f"[queued] {jid}: {p}", flush=True)
         jobs.append(jid)
     pending = set(jobs)

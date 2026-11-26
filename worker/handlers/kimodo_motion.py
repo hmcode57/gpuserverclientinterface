@@ -131,7 +131,8 @@ class KimodoMotion(Handler):
             metrics = self.ask(req)
             for name in OUTPUTS:
                 ctx.output(name, open(os.path.join(out_dir, name), "rb").read())
-            ctx.output("embedding.f32", emb)
+            if "embedding.f32" not in job["files"]:  # an uploaded one is already on the job
+                ctx.output("embedding.f32", emb)
             settings = {k: v for k, v in req.items() if k not in ("embedding", "constraints", "out_dir")}
             ctx.output("result.json", json.dumps({**settings, "constrained": bool(cons_path),
                                                   "constraints": p.get("constraints"),
