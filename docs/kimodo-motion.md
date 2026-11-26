@@ -57,6 +57,14 @@ python3 tools/kimodo_motion_compare.py $C ~/kimodo/vector2motion/out/parity-<fra
 kimodo's `constraints.json` format (see upstream `docs/source/user_guide/constraints.md`): Y up, metres, the
 root starts at XZ (0, 0) facing +Z. Hand/foot constraints carry a full pose (`local_joints_rot` axis-angle for
 every joint + `root_positions`); the constrained hand position comes from that pose by forward kinematics.
+`tools/kimodo_hand_constraints.py` builds such a file from a pose in an existing clip plus target points:
+
+```bash
+python3 tools/kimodo_hand_constraints.py --pose-from ~/kimodo/vector2motion/out/<seated clip> --pose-frame 110 \
+    --right-hand=-0.15,0.76,0.33@0,95 --left-hand 0.15,0.76,0.30@0 -o examples/kimodo-constraints/desk_hands_reading.json
+```
+
+Left is +X (the body faces +Z). A negative first number needs `--right-hand=-0.15,...` (with `=`).
 
 ## Status
 
